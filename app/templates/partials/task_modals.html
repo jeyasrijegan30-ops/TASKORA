@@ -1,0 +1,266 @@
+<!-- Shared Task Create/Edit Modal, Task Detail & Subtasks Modal, and Confirm Dialog -->
+<div
+  id="task-modal"
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="task-modal-title"
+  hidden
+>
+  <div class="modal-card modal-lg">
+    <div class="modal-header">
+      <div>
+        <h2 id="task-modal-title" class="modal-title">Create Task</h2>
+        <p id="task-modal-subtitle" class="modal-subtitle">
+          Add clear details, priority, timeline, and category.
+        </p>
+      </div>
+      <button type="button" class="icon-btn" data-modal-close="task-modal" aria-label="Close modal">
+        <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <form id="task-form" class="modal-form" novalidate>
+      <input type="hidden" id="task-id-input" name="id" value="" />
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label for="task-title-input" class="form-label">
+            Task Title <span class="required-mark">*</span>
+          </label>
+          <input
+            type="text"
+            id="task-title-input"
+            name="title"
+            class="form-control"
+            maxlength="160"
+            placeholder="e.g., Buy groceries or call advisor"
+            required
+          />
+          <p class="field-error" data-field-error="title" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="task-due-input" class="form-label">Due Date (optional)</label>
+          <input type="date" id="task-due-input" name="due_date" class="form-control" />
+          <p class="field-error" data-field-error="due_date" hidden></p>
+        </div>
+      </div>
+
+      <details class="optional-fields-details">
+        <summary class="optional-fields-summary">More details</summary>
+        <div class="optional-fields-body">
+          <div class="form-group">
+        <label for="task-description-input" class="form-label">Description</label>
+        <textarea
+          id="task-description-input"
+          name="description"
+          class="form-control"
+          rows="3"
+          maxlength="5000"
+          placeholder="Context, deliverables, or acceptance criteria..."
+        ></textarea>
+        <p class="field-error" data-field-error="description" hidden></p>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="form-group">
+          <label for="task-priority-input" class="form-label">Priority</label>
+          <select id="task-priority-input" name="priority" class="form-control">
+            {% for p in priorities | default(['Low', 'Medium', 'High', 'Urgent']) %}
+              <option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+          <p class="field-error" data-field-error="priority" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="task-status-input" class="form-label">Status</label>
+          <select id="task-status-input" name="status" class="form-control">
+            {% for s in statuses | default(['To Do', 'In Progress', 'Completed']) %}
+              <option value="{{ s }}">{{ s }}</option>
+            {% endfor %}
+          </select>
+          <p class="field-error" data-field-error="status" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="task-duration-input" class="form-label">Estimated duration (min)</label>
+          <input
+            type="number"
+            id="task-duration-input"
+            name="estimated_minutes"
+            class="form-control"
+            min="1"
+            max="10080"
+            placeholder="e.g., 45"
+          />
+          <p class="field-error" data-field-error="estimated_minutes" hidden></p>
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="form-group">
+          <div class="label-row">
+            <label for="task-category-input" class="form-label">Category</label>
+            <button type="button" class="text-link-btn" id="toggle-inline-category">
+              + Quick add
+            </button>
+          </div>
+          <select id="task-category-input" name="category_id" class="form-control">
+            <option value="">Uncategorized</option>
+            {% for cat in categories | default([]) %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+          <p class="field-error" data-field-error="category_id" hidden></p>
+        </div>
+
+        <div class="form-group">
+          <label for="task-start-input" class="form-label">Start date</label>
+          <input type="date" id="task-start-input" name="start_date" class="form-control" />
+          <p class="field-error" data-field-error="start_date" hidden></p>
+        </div>
+
+      </div>
+
+      <div class="form-group">
+        <label for="task-notes-input" class="form-label">Notes (optional)</label>
+        <textarea id="task-notes-input" name="notes" class="form-control" rows="2" placeholder="Additional notes..."></textarea>
+      </div>
+        </div>
+      </details>
+
+      <div id="inline-category-box" class="inline-category-box" hidden>
+        <div class="inline-category-row">
+          <input
+            type="text"
+            id="inline-category-name"
+            class="form-control"
+            maxlength="60"
+            placeholder="New category name"
+          />
+          <input
+            type="color"
+            id="inline-category-color"
+            class="color-picker-input"
+            value="#7667E8"
+            aria-label="Category color"
+          />
+          <button type="button" class="btn btn-secondary btn-sm" id="save-inline-category">
+            Add
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-modal-close="task-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="task-submit-btn">
+          <span class="btn-label">Create task</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Task Detail & Subtask Management Modal -->
+<div
+  id="task-detail-modal"
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="detail-task-title"
+  hidden
+>
+  <div class="modal-card modal-lg">
+    <div class="modal-header">
+      <div class="detail-header-meta">
+        <div id="detail-badges" class="badge-row"></div>
+        <h2 id="detail-task-title" class="modal-title">Task Details</h2>
+      </div>
+      <button type="button" class="icon-btn" data-modal-close="task-detail-modal" aria-label="Close modal">
+        <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="detail-body">
+      <p id="detail-task-description" class="detail-description"></p>
+
+      <div id="detail-meta-grid" class="detail-meta-grid"></div>
+
+      <div class="subtask-section">
+        <div class="subtask-header">
+          <div>
+            <h3 class="section-heading">Subtasks</h3>
+            <p id="detail-subtask-summary" class="section-subheading">0 of 0 completed</p>
+          </div>
+          <span id="detail-subtask-percent" class="progress-percent">0%</span>
+        </div>
+
+        <div class="progress-track progress-track-lg" aria-hidden="true">
+          <div id="detail-progress-fill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <form id="subtask-add-form" class="subtask-add-form">
+          <input
+            type="text"
+            id="subtask-title-input"
+            class="form-control"
+            maxlength="160"
+            placeholder="Add a subtask step..."
+            required
+          />
+          <button type="submit" class="btn btn-primary btn-sm" id="subtask-add-btn">
+            <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+            <span>Add</span>
+          </button>
+        </form>
+
+        <ul id="detail-subtask-list" class="subtask-list"></ul>
+      </div>
+    </div>
+
+    <div class="modal-footer modal-footer-between">
+      <button type="button" class="btn btn-danger-ghost btn-sm" id="detail-delete-btn">
+        <i data-lucide="trash-2" class="icon-sm" aria-hidden="true"></i>
+        <span>Delete task</span>
+      </button>
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-ghost" id="detail-edit-btn">
+          <i data-lucide="pencil" class="icon-sm" aria-hidden="true"></i>
+          <span>Edit task</span>
+        </button>
+        <button type="button" class="btn btn-primary" data-modal-close="task-detail-modal">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Dialog Modal -->
+<div
+  id="confirm-modal"
+  class="modal-backdrop"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="confirm-modal-title"
+  aria-describedby="confirm-modal-message"
+  hidden
+>
+  <div class="modal-card modal-sm">
+    <div class="modal-header">
+      <h2 id="confirm-modal-title" class="modal-title">Confirm Action</h2>
+      <button type="button" class="icon-btn" data-modal-close="confirm-modal" aria-label="Close confirmation">
+        <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+      </button>
+    </div>
+    <p id="confirm-modal-message" class="confirm-message">
+      Are you sure you want to proceed?
+    </p>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" data-modal-close="confirm-modal">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-modal-accept">Delete</button>
+    </div>
+  </div>
+</div>

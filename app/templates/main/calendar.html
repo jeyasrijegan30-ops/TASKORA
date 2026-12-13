@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+
+{% block content %}
+<div class="calendar-page" data-calendar-page data-today="{{ today_iso }}">
+  <header class="page-header-row">
+    <div>
+      <h1 class="page-title">Task Calendar</h1>
+      <p class="page-subtitle">Visualize deadlines across month, week, and day views.</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-primary" data-open-task-modal>
+        <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+        <span>Quick Add Task</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="card calendar-toolbar">
+    <div class="calendar-nav-group">
+      <button type="button" class="btn btn-secondary btn-sm" data-cal-prev aria-label="Previous period">
+        <i data-lucide="chevron-left" class="icon-sm" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cal-today>Today</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-cal-next aria-label="Next period">
+        <i data-lucide="chevron-right" class="icon-sm" aria-hidden="true"></i>
+      </button>
+      <h2 class="calendar-period-label" data-cal-label>Loading...</h2>
+    </div>
+
+    <div class="calendar-controls-group">
+      <div class="calendar-filters">
+        <select class="form-control form-control-sm" data-cal-filter="status" aria-label="Filter by status">
+          <option value="">All Statuses</option>
+          {% for s in statuses %}
+            <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+        <select class="form-control form-control-sm" data-cal-filter="category" aria-label="Filter by category">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}">{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="view-switcher" role="group" aria-label="Calendar view">
+        <button type="button" class="view-btn is-active" data-cal-view="month">Month</button>
+        <button type="button" class="view-btn" data-cal-view="week">Week</button>
+        <button type="button" class="view-btn" data-cal-view="day">Day</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="calendar-legend">
+    <span class="legend-item"><span class="priority-dot priority-urgent"></span> Urgent</span>
+    <span class="legend-item"><span class="priority-dot priority-high"></span> High</span>
+    <span class="legend-item"><span class="priority-dot priority-medium"></span> Medium</span>
+    <span class="legend-item"><span class="priority-dot priority-low"></span> Low</span>
+  </section>
+
+  <section class="card calendar-surface" data-cal-grid aria-live="polite"></section>
+</div>
+
+<script id="initial-tasks-data" type="application/json">{{ tasks_json | tojson }}</script>
+{% endblock %}

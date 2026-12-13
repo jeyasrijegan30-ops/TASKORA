@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Study Tasks{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+  <header class="page-header-row">
+    <div>
+      <h1 class="page-title">Study Tasks</h1>
+      <p class="page-subtitle">Plan focused study topics, durations, and learning goals.</p>
+    </div>
+  </header>
+
+  <section class="card panel-card">
+    <h2 class="panel-title" style="margin-bottom: 1rem;">Add Study Task</h2>
+    <form id="study-create-form" class="form-grid-3">
+      <div class="form-group">
+        <label class="form-label" for="study-topic">Topic Name *</label>
+        <input type="text" id="study-topic" name="topic" class="form-control" required placeholder="e.g., Wave Optics" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="study-subject">
+          Subject {% if not categories %}<a href="{{ url_for('main.settings_view') }}#manage-subjects" class="link-subtle">(Add your first subject)</a>{% endif %}
+        </label>
+        <select id="study-subject" name="category_id" class="form-control">
+          <option value="">Select subject (optional)</option>
+          {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="study-date">Study Date (optional)</label>
+        <input type="date" id="study-date" name="study_date" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="study-duration">Duration (min, optional)</label>
+        <input type="number" id="study-duration" name="duration_minutes" class="form-control" min="5" placeholder="45" />
+      </div>
+      <div class="form-group" style="grid-column: span 2;">
+        <label class="form-label" for="study-goal">Study Goal (optional)</label>
+        <input type="text" id="study-goal" name="study_goal" class="form-control" placeholder="e.g., Complete 10 practice problems" />
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Add Study Task</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card panel-card">
+    <h2 class="panel-title" style="margin-bottom: 1rem;">My Study Activities</h2>
+    {% if study_tasks %}
+      <div class="task-compact-list">
+        {% for s in study_tasks %}
+          <div class="task-compact-item {% if s.is_completed %}is-completed{% endif %}">
+            <div>
+              <strong>{{ s.topic }}</strong>
+              <p class="panel-subtitle">{{ s.category.name if s.category else 'General' }}{% if s.study_date %} &middot; {{ s.study_date.strftime('%b %d') }}{% endif %}{% if s.duration_minutes %} &middot; {{ s.duration_minutes }} min{% endif %}{% if s.study_goal %} &middot; {{ s.study_goal }}{% endif %}</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="fetch('/api/study-tasks/{{ s.id }}', {method:'PATCH', headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}, body:JSON.stringify({is_completed: {{ 'false' if s.is_completed else 'true' }} })}).then(()=>location.reload())">
+                {{ 'Undo' if s.is_completed else 'Complete' }}
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="if(confirm('Delete study task?')) fetch('/api/study-tasks/{{ s.id }}', {method:'DELETE', headers:{'X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}}).then(()=>location.reload())">Delete</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state-compact"><p>No study tasks yet. Add your first study topic above.</p></div>
+    {% endif %}
+  </section>
+</div>
+<script>
+document.getElementById('study-create-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const res = await fetch('/api/study-tasks', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content},
+    body: JSON.stringify(Object.fromEntries(fd.entries()))
+  });
+  if (res.ok) location.reload();
+});
+</script>
+{% endblock %}

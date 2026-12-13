@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ user_theme | default('system') }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <script>
+      (function () {
+        var pref = document.documentElement.getAttribute("data-theme") || "system";
+        var resolved = pref;
+        if (pref === "system") {
+          resolved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-resolved-theme", resolved);
+      })();
+    </script>
+    <title>{% block title %}TASKORA{% endblock %} — TASKORA</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/taskora-icon.png') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+    {% block head_extra %}{% endblock %}
+  </head>
+  <body class="{% if current_user.is_authenticated %}is-authenticated has-sidebar{% endif %}">
+    {% if current_user.is_authenticated %}
+      <div class="app-shell" data-app-shell>
+        <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Workspace navigation">
+          <div class="sidebar-header">
+            <a href="{{ url_for('main.dashboard') }}" class="brand-link">
+              <img src="{{ url_for('static', filename='images/taskora-icon.png') }}" alt="TASKORA" class="brand-logo-img" />
+              <span class="brand-text">
+                <span class="brand-name">TASKORA</span>
+                <span class="brand-tagline">Personal Productivity</span>
+              </span>
+            </a>
+            <button
+              type="button"
+              class="sidebar-collapse-btn"
+              data-sidebar-collapse
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+            >
+              <i data-lucide="panel-left-close" class="icon-sm" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="sidebar-quick-action">
+            <button
+              type="button"
+              class="btn btn-primary btn-block sidebar-add-btn"
+              data-open-task-modal
+            >
+              <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">Quick Add Task</span>
+            </button>
+          </div>
+
+          <nav class="sidebar-nav" aria-label="Primary sections">
+            <a
+              href="{{ url_for('main.dashboard') }}"
+              class="sidebar-link {% if request.endpoint == 'main.dashboard' %}is-active{% endif %}"
+              title="Dashboard"
+            >
+              <i data-lucide="layout-dashboard" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">Home</span>
+            </a>
+            <a
+              href="{{ url_for('main.tasks_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.tasks_view' %}is-active{% endif %}"
+              title="My Tasks"
+            >
+              <i data-lucide="check-square" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">My Tasks</span>
+            </a>
+            <a
+              href="{{ url_for('main.assignments_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.assignments_view' %}is-active{% endif %}"
+              title="Assignments"
+            >
+              <i data-lucide="file-text" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">Assignments</span>
+            </a>
+            <a
+              href="{{ url_for('main.exams_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.exams_view' %}is-active{% endif %}"
+              title="Exams"
+            >
+              <i data-lucide="graduation-cap" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">Exams</span>
+            </a>
+            <a
+              href="{{ url_for('main.study_tasks_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.study_tasks_view' %}is-active{% endif %}"
+              title="Study Tasks"
+            >
+              <i data-lucide="book-open" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">Study Tasks</span>
+            </a>
+            <a
+              href="{{ url_for('main.board_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.board_view' %}is-active{% endif %}"
+              title="Kanban Board"
+            >
+              <i data-lucide="kanban" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">My Plans</span>
+            </a>
+            <a
+              href="{{ url_for('main.calendar_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.calendar_view' %}is-active{% endif %}"
+              title="Calendar"
+            >
+              <i data-lucide="calendar" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">Calendar</span>
+            </a>
+            <a
+              href="{{ url_for('main.analytics_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.analytics_view' %}is-active{% endif %}"
+              title="Analytics"
+            >
+              <i data-lucide="bar-chart-3" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">Progress</span>
+            </a>
+            <a
+              href="{{ url_for('main.assistant_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.assistant_view' %}is-active{% endif %}"
+              title="AI Assistant"
+            >
+              <i data-lucide="sparkles" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">AI Assistant</span>
+            </a>
+            <a
+              href="{{ url_for('main.settings_view') }}"
+              class="sidebar-link {% if request.endpoint == 'main.settings_view' %}is-active{% endif %}"
+              title="Settings"
+            >
+              <i data-lucide="settings" class="icon-sm" aria-hidden="true"></i>
+              <span class="sidebar-label">Settings</span>
+            </a>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div class="sidebar-user">
+              <span class="user-avatar" aria-hidden="true">
+                {% if user_settings and user_settings.avatar_url %}
+                  <img src="{{ url_for('api.profile_photo_api') }}?v={{ user_settings.avatar_url }}" alt="{{ current_user.full_name }}" />
+                {% else %}
+                  {{ current_user.full_name[0] | upper if current_user.full_name else 'U' }}
+                {% endif %}
+              </span>
+              <div class="sidebar-user-info">
+                <span class="sidebar-user-name">{{ current_user.full_name }}</span>
+                <span class="sidebar-user-email">{{ current_user.email }}</span>
+              </div>
+            </div>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="sidebar-logout-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="sidebar-logout-btn" title="Sign out">
+                <i data-lucide="log-out" class="icon-sm" aria-hidden="true"></i>
+                <span class="sidebar-label">Logout</span>
+              </button>
+            </form>
+          </div>
+        </aside>
+
+        <div class="app-main-wrap">
+          <header class="mobile-topbar">
+            <button
+              type="button"
+              class="icon-btn"
+              data-mobile-sidebar-toggle
+              aria-label="Open navigation menu"
+              aria-controls="app-sidebar"
+            >
+              <i data-lucide="menu" class="icon-sm" aria-hidden="true"></i>
+            </button>
+            <a href="{{ url_for('main.dashboard') }}" class="mobile-brand">TASKORA</a>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              data-open-task-modal
+            >
+              <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+              <span>Add Task</span>
+            </button>
+          </header>
+
+          <main class="page-main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div class="flash-stack" role="region" aria-label="Notifications">
+                  {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}" role="alert">
+                      <span>{{ message }}</span>
+                      <button
+                        type="button"
+                        class="alert-close"
+                        data-alert-close
+                        aria-label="Dismiss notification"
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+    {% else %}
+      <header class="site-header">
+        <div class="header-inner">
+          <div class="header-left">
+            <a href="{{ url_for('main.index') }}" class="brand-link">
+              <img src="{{ url_for('static', filename='images/taskora-icon.png') }}" alt="TASKORA" class="brand-logo-img" />
+              <span class="brand-text">
+                <span class="brand-name">TASKORA</span>
+                <span class="brand-tagline">Make every task count.</span>
+              </span>
+            </a>
+          </div>
+          <nav id="primary-nav" class="nav-actions" aria-label="Primary navigation">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">Sign in</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get started</a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="page-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack" role="region" aria-label="Notifications">
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }}" role="alert">
+                  <span>{{ message }}</span>
+                  <button
+                    type="button"
+                    class="alert-close"
+                    data-alert-close
+                    aria-label="Dismiss notification"
+                  >
+                    &times;
+                  </button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+    {% endif %}
+    {% block content %}{% endblock %}
+    </main>
+    {% if current_user.is_authenticated %}</div></div>{% endif %}
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    {% if current_user.is_authenticated %}
+      {% include "partials/task_modals.html" %}
+    {% endif %}
+
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

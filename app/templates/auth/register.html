@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Create account{% endblock %}
+
+{% block content %}
+<section class="auth-shell" aria-label="Create your TASKORA account">
+  <aside class="auth-aside">
+    <div>
+      <span class="auth-badge">Get Started</span>
+      <h1 class="auth-aside-title">Build your calm, focused command center.</h1>
+      <p class="auth-aside-copy">
+        Create your TASKORA account to establish your authenticated workspace. Everything starts
+        with a secure, dependable foundation.
+      </p>
+    </div>
+
+    <ul class="feature-list">
+      <li class="feature-item">
+        <span class="feature-dot" aria-hidden="true">1</span>
+        <span>Private user accounts backed by SQLite &amp; SQLAlchemy</span>
+      </li>
+      <li class="feature-item">
+        <span class="feature-dot" aria-hidden="true">2</span>
+        <span>Salted cryptographic password hashing on every signup</span>
+      </li>
+      <li class="feature-item">
+        <span class="feature-dot" aria-hidden="true">3</span>
+        <span>Zero hardcoded demo clutter—your real workspace from day one</span>
+      </li>
+    </ul>
+  </aside>
+
+  <div class="auth-panel">
+    <div class="auth-header">
+      <h2 class="auth-title">Create your account</h2>
+      <p class="auth-subtitle">Start your TASKORA workspace in under a minute.</p>
+    </div>
+
+    <form method="post" class="auth-form" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.full_name.label(class="form-label") }}
+        {{ form.full_name(
+          class="form-control" + (" is-invalid" if form.full_name.errors else ""),
+          placeholder="Alex Morgan",
+          autocomplete="name"
+        ) }}
+        {% for error in form.full_name.errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(
+          class="form-control" + (" is-invalid" if form.email.errors else ""),
+          placeholder="you@company.com",
+          autocomplete="email"
+        ) }}
+        {% for error in form.email.errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.password.label(class="form-label") }}
+        <div class="input-wrap">
+          {{ form.password(
+            class="form-control has-toggle" + (" is-invalid" if form.password.errors else ""),
+            placeholder="Minimum 8 characters",
+            autocomplete="new-password"
+          ) }}
+          <button
+            type="button"
+            class="password-toggle"
+            data-password-toggle="{{ form.password.id }}"
+            aria-pressed="false"
+          >
+            Show
+          </button>
+        </div>
+        <p class="field-hint">Use at least 8 characters.</p>
+        {% for error in form.password.errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.confirm_password.label(class="form-label") }}
+        <div class="input-wrap">
+          {{ form.confirm_password(
+            class="form-control has-toggle" + (" is-invalid" if form.confirm_password.errors else ""),
+            placeholder="Re-enter your password",
+            autocomplete="new-password"
+          ) }}
+          <button
+            type="button"
+            class="password-toggle"
+            data-password-toggle="{{ form.confirm_password.id }}"
+            aria-pressed="false"
+          >
+            Show
+          </button>
+        </div>
+        {% for error in form.confirm_password.errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      {{ form.submit(class="btn btn-primary btn-block") }}
+    </form>
+
+    <div class="auth-footer-note">
+      Already have an account?
+      <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Assignments{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+  <header class="page-header-row">
+    <div>
+      <h1 class="page-title">Assignments</h1>
+      <p class="page-subtitle">Track coursework, submission deadlines, and completion status.</p>
+    </div>
+  </header>
+
+  <section class="card panel-card">
+    <h2 class="panel-title" style="margin-bottom: 1rem;">Add Assignment</h2>
+    <form id="assignment-create-form" class="form-grid-3">
+      <div class="form-group">
+        <label class="form-label" for="assign-title">Assignment Name *</label>
+        <input type="text" id="assign-title" name="title" class="form-control" required placeholder="e.g., Physics Lab 3" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="assign-subject">
+          Subject {% if not categories %}<a href="{{ url_for('main.settings_view') }}#manage-subjects" class="link-subtle">(Add your first subject)</a>{% endif %}
+        </label>
+        <select id="assign-subject" name="category_id" class="form-control">
+          <option value="">Select subject (optional)</option>
+          {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="assign-date">Submission Date *</label>
+        <input type="date" id="assign-date" name="submission_date" class="form-control" required />
+      </div>
+      <div class="form-group" style="grid-column: 1 / -1;">
+        <label class="form-label" for="assign-desc">Instructions / Description (optional)</label>
+        <input type="text" id="assign-desc" name="description" class="form-control" placeholder="Notes or submission instructions..." />
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Add Assignment</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card panel-card">
+    <h2 class="panel-title" style="margin-bottom: 1rem;">My Assignments</h2>
+    {% if assignments %}
+      <div class="task-compact-list">
+        {% for a in assignments %}
+          <div class="task-compact-item">
+            <div>
+              <strong>{{ a.title }}</strong>
+              <p class="panel-subtitle">{{ a.category.name if a.category else 'General' }} &middot; Due {{ a.submission_date.strftime('%b %d, %Y') }} &middot; {{ a.status }}</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="fetch('/api/assignments/{{ a.id }}', {method:'PATCH', headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}, body:JSON.stringify({status:'{{ 'Pending' if a.status == 'Submitted' else 'Submitted' }}'})}).then(()=>location.reload())">
+                {{ 'Reopen' if a.status == 'Submitted' else 'Mark Submitted' }}
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="if(confirm('Delete assignment?')) fetch('/api/assignments/{{ a.id }}', {method:'DELETE', headers:{'X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}}).then(()=>location.reload())">Delete</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state-compact"><p>No assignments yet. Add your first assignment above.</p></div>
+    {% endif %}
+  </section>
+</div>
+<script>
+document.getElementById('assignment-create-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const res = await fetch('/api/assignments', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content},
+    body: JSON.stringify(Object.fromEntries(fd.entries()))
+  });
+  if (res.ok) location.reload();
+});
+</script>
+{% endblock %}

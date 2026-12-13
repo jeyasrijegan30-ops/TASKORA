@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}My Plans{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+  <header class="page-header-row">
+    <div>
+      <h1 class="page-title">My Plans</h1>
+      <p class="page-subtitle">Plan what you want to learn and achieve—without clutter.</p>
+    </div>
+  </header>
+
+  <!-- Create Study Plan -->
+  <section class="card panel-card">
+    <h2 class="panel-title" style="margin-bottom: 1rem;">Create a Study Plan</h2>
+    <form id="plan-create-form" class="form-grid-3">
+      <div class="form-group">
+        <label class="form-label" for="plan-title">What do you want to learn? *</label>
+        <input type="text" id="plan-title" name="title" class="form-control" required placeholder="e.g., Master Dynamic Programming" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="plan-type">Plan Type</label>
+        <select id="plan-type" name="plan_type" class="form-control">
+          <option value="goal">My Study Goal</option>
+          <option value="weekly">This Week</option>
+          <option value="daily">Daily Study Plan</option>
+          <option value="subject">Study Session</option>
+          <option value="exam_prep">Exam Preparation</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="plan-subject">Subject (optional)</label>
+        <select id="plan-subject" name="category_id" class="form-control">
+          <option value="">General</option>
+          {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="plan-date">Target Date (optional)</label>
+        <input type="date" id="plan-date" name="target_date" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="plan-duration">Duration (min, optional)</label>
+        <input type="number" id="plan-duration" name="duration_minutes" class="form-control" min="5" placeholder="60" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="plan-notes">Notes (optional)</label>
+        <input type="text" id="plan-notes" name="notes" class="form-control" placeholder="Key chapters or resources..." />
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Save Plan</button>
+      </div>
+    </form>
+  </section>
+
+  {% set plan_groups = [
+    ("My Study Goals", sections.goals, "Longer-term learning milestones"),
+    ("This Week", sections.weekly, "Weekly study focus"),
+    ("Daily Study Plan", sections.daily, "Today's learning plan"),
+    ("Study Sessions", sections.sessions, "Subject & exam prep sessions"),
+    ("Completed Goals", sections.completed, "Finished study plans")
+  ] %}
+
+  <div class="dashboard-grid-2">
+    {% for heading, items, sub in plan_groups %}
+      <section class="card panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">{{ heading }}</h2>
+            <p class="panel-subtitle">{{ sub }}</p>
+          </div>
+        </div>
+        {% if items %}
+          <div class="task-compact-list">
+            {% for p in items %}
+              <div class="task-compact-item {% if p.status == 'Completed' %}is-completed{% endif %}">
+                <div>
+                  <strong>{{ p.title }}</strong>
+                  <p class="panel-subtitle">
+                    {{ p.category.name if p.category else 'General' }}
+                    {% if p.target_date %} &middot; {{ p.target_date.strftime('%b %d') }}{% endif %}
+                    {% if p.duration_minutes %} &middot; {{ p.duration_minutes }} min{% endif %}
+                  </p>
+                </div>
+                <div style="display: flex; gap: 0.4rem;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="fetch('/api/plans/{{ p.id }}', {method:'PATCH', headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}, body:JSON.stringify({status:'{{ 'Planned' if p.status == 'Completed' else 'Completed' }}'})}).then(()=>location.reload())">
+                    {{ 'Reopen' if p.status == 'Completed' else 'Complete' }}
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="if(confirm('Delete this study plan?')) fetch('/api/plans/{{ p.id }}', {method:'DELETE', headers:{'X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}}).then(()=>location.reload())">Delete</button>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state-compact"><p>No items in {{ heading }} yet.</p></div>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+</div>
+<script>
+document.getElementById('plan-create-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const res = await fetch('/api/plans', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content},
+    body: JSON.stringify(Object.fromEntries(fd.entries()))
+  });
+  if (res.ok) location.reload();
+});
+</script>
+{% endblock %}

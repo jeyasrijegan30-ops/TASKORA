@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in{% endblock %}
+
+{% block content %}
+<section class="auth-shell" aria-label="Sign in to TASKORA">
+  <aside class="auth-aside">
+    <div>
+      <span class="auth-badge">TASKORA Workspace</span>
+      <h1 class="auth-aside-title">Focus on what moves the needle.</h1>
+      <p class="auth-aside-copy">
+        Sign in to your private TASKORA workspace built for structured clarity, reliable execution,
+        and intelligent productivity.
+      </p>
+    </div>
+
+    <ul class="feature-list">
+      <li class="feature-item">
+        <span class="feature-dot" aria-hidden="true">1</span>
+        <span>Encrypted password storage and CSRF-protected authentication</span>
+      </li>
+      <li class="feature-item">
+        <span class="feature-dot" aria-hidden="true">2</span>
+        <span>Session-protected workspace isolated to your account</span>
+      </li>
+      <li class="feature-item">
+        <span class="feature-dot" aria-hidden="true">3</span>
+        <span>Clean modular foundation ready for task &amp; AI workflows</span>
+      </li>
+    </ul>
+  </aside>
+
+  <div class="auth-panel">
+    <div class="auth-header">
+      <h2 class="auth-title">Welcome back</h2>
+      <p class="auth-subtitle">Enter your credentials to access your account.</p>
+    </div>
+
+    <form method="post" class="auth-form" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-group">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(
+          class="form-control" + (" is-invalid" if form.email.errors else ""),
+          placeholder="you@company.com",
+          autocomplete="email"
+        ) }}
+        {% for error in form.email.errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        {{ form.password.label(class="form-label") }}
+        <div class="input-wrap">
+          {{ form.password(
+            class="form-control has-toggle" + (" is-invalid" if form.password.errors else ""),
+            placeholder="Enter your password",
+            autocomplete="current-password"
+          ) }}
+          <button
+            type="button"
+            class="password-toggle"
+            data-password-toggle="{{ form.password.id }}"
+            aria-pressed="false"
+          >
+            Show
+          </button>
+        </div>
+        {% for error in form.password.errors %}
+          <p class="field-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+
+      <label class="checkbox-row">
+        {{ form.remember_me() }}
+        <span>{{ form.remember_me.label.text }}</span>
+      </label>
+
+      {{ form.submit(class="btn btn-primary btn-block") }}
+    </form>
+
+    <div class="auth-footer-note">
+      New to TASKORA?
+      <a href="{{ url_for('auth.register') }}">Create an account</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+  <header class="page-header-row">
+    <div>
+      <h1 class="page-title">Student Learning Progress</h1>
+      <p class="page-subtitle">Real-time progress across your subjects, assignments, exams, and study plans.</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-primary" data-open-task-modal>
+        <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+        <span>Quick Task</span>
+      </button>
+    </div>
+  </header>
+
+  {% if not progress.has_data %}
+    <section class="card placeholder-card">
+      <div class="placeholder-icon">
+        <i data-lucide="bar-chart-3" class="icon-lg" aria-hidden="true"></i>
+      </div>
+      <h2 class="panel-title">No study data yet</h2>
+      <p class="panel-subtitle" style="margin-top: 0.4rem;">
+        Add an assignment, exam, or study plan to start tracking your academic progress.
+      </p>
+      <div class="placeholder-actions">
+        <button type="button" class="btn btn-primary" data-open-task-modal>Add First Task</button>
+      </div>
+    </section>
+  {% else %}
+    <section class="dashboard-grid-2">
+      <article class="card panel-card">
+        <h2 class="panel-title">Assignment Submission Progress</h2>
+        <p class="panel-subtitle">{{ progress.assignments.completed }} of {{ progress.assignments.total }} completed ({{ progress.assignments.percent }}%)</p>
+        <div class="mini-progress-track" style="margin-top: 0.75rem; height: 10px;">
+          <div class="mini-progress-fill" style="width: {{ progress.assignments.percent }}%"></div>
+        </div>
+      </article>
+
+      <article class="card panel-card">
+        <h2 class="panel-title">Exam &amp; Study Sessions</h2>
+        <p class="panel-subtitle">
+          Exams: {{ progress.exams.completed }}/{{ progress.exams.total }} completed ({{ progress.exams.upcoming }} upcoming)
+          &middot; Study sessions completed: {{ progress.study_sessions_completed }}
+          &middot; Study plans: {{ progress.study_plans.completed }}/{{ progress.study_plans.total }}
+        </p>
+      </article>
+    </section>
+
+    <section class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Subject-wise Study Progress</h2>
+          <p class="panel-subtitle">Completion rate per subject</p>
+        </div>
+      </div>
+      <div class="task-compact-list">
+        {% for sub in progress.subjects %}
+          <div class="task-compact-item">
+            <div class="task-compact-main" style="flex: 1;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                <strong>{{ sub.name }}</strong>
+                <span>{{ sub.completed }}/{{ sub.total }} ({{ sub.percent }}%)</span>
+              </div>
+              <div class="mini-progress-track">
+                <div class="mini-progress-fill" style="width: {{ sub.percent }}%; background: {{ sub.color }};"></div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

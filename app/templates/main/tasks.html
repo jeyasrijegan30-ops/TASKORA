@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+<section class="page-shell" data-workspace-page="tasks" aria-label="Task list">
+  <div class="workspace-header">
+    <div>
+      <h1 class="workspace-title">Task List</h1>
+      <p class="workspace-subtitle">
+        Search, filter, prioritize, and track subtask progress across your tasks.
+      </p>
+    </div>
+    <div class="header-cta-group">
+      <a href="{{ url_for('main.board_view') }}" class="btn btn-ghost">
+        <i data-lucide="kanban" class="icon-sm" aria-hidden="true"></i>
+        <span>Kanban Board</span>
+      </a>
+      <button type="button" class="btn btn-primary" data-open-task-modal>
+        <i data-lucide="plus" class="icon-sm" aria-hidden="true"></i>
+        <span>Create task</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search, Filter & Sort Toolbar -->
+  <form id="task-filter-form" class="filter-bar card" method="get" action="{{ url_for('main.tasks_view') }}">
+    <div class="filter-search-wrap">
+      <i data-lucide="search" class="icon-sm search-icon" aria-hidden="true"></i>
+      <input
+        type="search"
+        id="filter-search"
+        name="q"
+        class="form-control search-input"
+        value="{{ filters.q }}"
+        placeholder="Search by title or description..."
+        aria-label="Search tasks"
+      />
+    </div>
+
+    <div class="filter-controls">
+      <select id="filter-status" name="status" class="form-control filter-select" aria-label="Filter by status">
+        <option value="">All Statuses</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="filter-priority" name="priority" class="form-control filter-select" aria-label="Filter by priority">
+        <option value="">All Priorities</option>
+        {% for p in priorities %}
+          <option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="filter-category" name="category_id" class="form-control filter-select" aria-label="Filter by category">
+        <option value="">All Categories</option>
+        <option value="uncategorized" {% if filters.category_id == 'uncategorized' %}selected{% endif %}>
+          Uncategorized
+        </option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if filters.category_id == (cat.id|string) %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <select id="filter-due" name="due_filter" class="form-control filter-select" aria-label="Filter by due date">
+        <option value="">Any Due Date</option>
+        <option value="overdue" {% if filters.due_filter == 'overdue' %}selected{% endif %}>Overdue</option>
+        <option value="today" {% if filters.due_filter == 'today' %}selected{% endif %}>Due Today</option>
+        <option value="week" {% if filters.due_filter == 'week' %}selected{% endif %}>Next 7 Days</option>
+        <option value="upcoming" {% if filters.due_filter == 'upcoming' %}selected{% endif %}>Upcoming</option>
+        <option value="no_due" {% if filters.due_filter == 'no_due' %}selected{% endif %}>No Due Date</option>
+      </select>
+
+      <select id="filter-sort" name="sort" class="form-control filter-select" aria-label="Sort tasks">
+        <option value="created_desc" {% if filters.sort == 'created_desc' %}selected{% endif %}>Newest First</option>
+        <option value="created_asc" {% if filters.sort == 'created_asc' %}selected{% endif %}>Oldest First</option>
+        <option value="due_date_asc" {% if filters.sort == 'due_date_asc' %}selected{% endif %}>Due Date (Soonest)</option>
+        <option value="due_date_desc" {% if filters.sort == 'due_date_desc' %}selected{% endif %}>Due Date (Latest)</option>
+        <option value="priority_desc" {% if filters.sort == 'priority_desc' %}selected{% endif %}>Priority (Highest)</option>
+        <option value="priority_asc" {% if filters.sort == 'priority_asc' %}selected{% endif %}>Priority (Lowest)</option>
+      </select>
+
+      <button type="button" id="clear-filters-btn" class="btn btn-ghost btn-sm">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <div class="list-meta-bar">
+    <span id="tasks-count-label" class="list-count-text">
+      Showing {{ tasks|length }} task{{ '' if tasks|length == 1 else 's' }}
+    </span>
+    <span id="tasks-loading-indicator" class="loading-inline" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      Updating...
+    </span>
+  </div>
+
+  <!-- Task List Container (hydrated & dynamically re-rendered by JS) -->
+  <div id="task-list-container" class="task-list-stack"></div>
+</section>
+
+<script id="initial-tasks-data" type="application/json">{{ tasks_json | tojson }}</script>
+<script id="initial-categories-data" type="application/json">{{ categories | tojson }}</script>
+{% endblock %}

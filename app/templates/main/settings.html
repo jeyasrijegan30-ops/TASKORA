@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="settings-page" data-settings-page>
+  <header class="page-header-row">
+    <div>
+      <h1 class="page-title">Settings</h1>
+      <p class="page-subtitle">Manage your profile, theme, reminders, and study preferences in one simple place.</p>
+    </div>
+  </header>
+
+  <div class="settings-stack">
+    <!-- 1. My Profile -->
+    <section class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">My Profile</h2>
+          <p class="panel-subtitle">Your personal details and profile photo</p>
+        </div>
+      </div>
+
+      {% set has_photo = user_settings and user_settings.avatar_url %}
+      <div class="profile-photo-widget" data-photo-widget data-has-photo="{{ 'true' if has_photo else 'false' }}">
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar-circle" id="profile-avatar-preview">
+            {% if has_photo %}
+              <img src="{{ url_for('api.profile_photo_api') }}?v={{ user_settings.avatar_url }}" alt="{{ current_user.full_name }}" id="profile-avatar-img" />
+            {% else %}
+              <span id="profile-avatar-initial">{{ current_user.full_name[0] | upper if current_user.full_name else 'U' }}</span>
+            {% endif %}
+          </div>
+          <button
+            type="button"
+            class="avatar-discard-btn"
+            id="btn-cancel-photo"
+            title="Discard selected photo"
+            aria-label="Discard selected photo"
+            hidden
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="profile-photo-controls">
+          <input
+            type="file"
+            id="profile-photo-input"
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            hidden
+          />
+          <div class="photo-btn-group" id="photo-default-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-choose-photo">
+              <i data-lucide="camera" class="icon-xs" aria-hidden="true"></i>
+              <span id="btn-choose-photo-label">{{ 'Change Photo' if has_photo else 'Add Photo' }}</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              id="btn-remove-photo"
+              {% if not has_photo %}hidden{% endif %}
+            >
+              <i data-lucide="trash-2" class="icon-xs" aria-hidden="true"></i>
+              <span>Remove</span>
+            </button>
+          </div>
+
+          <div class="photo-btn-group" id="photo-preview-actions" hidden>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-photo">Save</button>
+          </div>
+
+          <p class="panel-subtitle" style="margin-top: 0.35rem;">
+            Supports JPG, JPEG, PNG, or WEBP up to 5 MB.
+          </p>
+        </div>
+      </div>
+
+      <form id="settings-profile-form" class="settings-form" style="margin-top: 1.25rem;" novalidate>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="settings-full-name" class="form-label">Name</label>
+            <input
+              type="text"
+              id="settings-full-name"
+              name="full_name"
+              class="form-control"
+              value="{{ current_user.full_name }}"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="settings-email" class="form-label">Email</label>
+            <input
+              type="email"
+              id="settings-email"
+              name="email"
+              class="form-control"
+              value="{{ current_user.email }}"
+              required
+            />
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Appearance -->
+    <section class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Appearance</h2>
+          <p class="panel-subtitle">Choose a light or dark look, or match your device automatically</p>
+        </div>
+      </div>
+      <div class="theme-picker-grid" role="radiogroup" aria-label="Theme selection">
+        <button
+          type="button"
+          class="theme-option-card {% if user_theme == 'light' %}is-selected{% endif %}"
+          data-theme-choice="light"
+        >
+          <div class="theme-preview theme-preview-light">
+            <div class="tp-bar"></div>
+            <div class="tp-body"><span></span><span></span></div>
+          </div>
+          <span class="theme-option-label">
+            <i data-lucide="sun" class="icon-sm" aria-hidden="true"></i>
+            Light mode
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="theme-option-card {% if user_theme == 'dark' %}is-selected{% endif %}"
+          data-theme-choice="dark"
+        >
+          <div class="theme-preview theme-preview-dark">
+            <div class="tp-bar"></div>
+            <div class="tp-body"><span></span><span></span></div>
+          </div>
+          <span class="theme-option-label">
+            <i data-lucide="moon" class="icon-sm" aria-hidden="true"></i>
+            Dark mode
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="theme-option-card {% if user_theme == 'system' %}is-selected{% endif %}"
+          data-theme-choice="system"
+        >
+          <div class="theme-preview theme-preview-system">
+            <div class="tp-bar"></div>
+            <div class="tp-body"><span></span><span></span></div>
+          </div>
+          <span class="theme-option-label">
+            <i data-lucide="monitor" class="icon-sm" aria-hidden="true"></i>
+            System default
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Notifications -->
+    <section class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Notifications</h2>
+          <p class="panel-subtitle">Choose which helpful alerts you want to see</p>
+        </div>
+      </div>
+      <form id="settings-notifications-form" class="settings-form">
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span>
+              <strong>Task reminders</strong>
+              <small>Get gentle reminders for your scheduled tasks</small>
+            </span>
+            <input type="checkbox" name="notify_reminders" {% if not user_settings or user_settings.notify_reminders %}checked{% endif %} />
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Upcoming deadlines</strong>
+              <small>See a heads-up when a task is due within 24 hours</small>
+            </span>
+            <input type="checkbox" name="notify_upcoming" {% if not user_settings or user_settings.notify_upcoming %}checked{% endif %} />
+          </label>
+          <label class="toggle-row">
+            <span>
+              <strong>Overdue task alerts</strong>
+              <small>Highlight tasks that passed their due date</small>
+            </span>
+            <input type="checkbox" name="notify_overdue" {% if not user_settings or user_settings.notify_overdue %}checked{% endif %} />
+          </label>
+        </div>
+        <div class="settings-actions">
+          <button type="submit" class="btn btn-primary">Save Notifications</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 4. Daily Goals & Focus -->
+    <section class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Daily Goals &amp; Focus</h2>
+          <p class="panel-subtitle">Set your daily focus target and timer durations</p>
+        </div>
+      </div>
+      <form id="settings-productivity-form" class="settings-form">
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="pref-study-goal" class="form-label">Daily focus goal (minutes)</label>
+            <input type="number" id="pref-study-goal" name="daily_study_goal_min" class="form-control" min="15" max="720" value="{{ user_settings.daily_study_goal_min if user_settings else 120 }}" />
+            <p class="panel-subtitle" style="margin-top: 0.25rem;">Recommended: 120 min/day</p>
+          </div>
+          <div class="form-group">
+            <label for="pref-pomo-focus" class="form-label">Focus timer duration (minutes)</label>
+            <input type="number" id="pref-pomo-focus" name="pomodoro_focus_min" class="form-control" min="5" max="180" value="{{ user_settings.pomodoro_focus_min if user_settings else 25 }}" />
+            <p class="panel-subtitle" style="margin-top: 0.25rem;">Standard Pomodoro: 25 min</p>
+          </div>
+          <div class="form-group">
+            <label for="pref-pomo-short" class="form-label">Short break duration (minutes)</label>
+            <input type="number" id="pref-pomo-short" name="pomodoro_short_break_min" class="form-control" min="1" max="60" value="{{ user_settings.pomodoro_short_break_min if user_settings else 5 }}" />
+            <p class="panel-subtitle" style="margin-top: 0.25rem;">Quick rest between sessions</p>
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button type="submit" class="btn btn-primary">Save Study Preferences</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. Manage Subjects -->
+    <section class="card panel-card" id="manage-subjects">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Manage Subjects</h2>
+          <p class="panel-subtitle">Add, rename, or remove subjects used in Assignments, Exams, and Study Tasks</p>
+        </div>
+      </div>
+
+      <form id="subject-create-form" class="assistant-input-row" style="margin-bottom: 1rem;">
+        <input type="text" id="new-subject-name" class="form-control" placeholder="e.g., Physics, Calculus, History" required maxlength="60" />
+        <button type="submit" class="btn btn-primary">Add Subject</button>
+      </form>
+
+      {% if categories %}
+        <div class="task-compact-list" id="subjects-list">
+          {% for cat in categories %}
+            <div class="task-compact-item">
+              <strong>{{ cat.name }}</strong>
+              <div style="display: flex; gap: 0.4rem;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="(function(){const n=prompt('Rename subject:', '{{ cat.name }}'); if(n && n.trim()) fetch('/api/categories/{{ cat.id }}',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name=csrf-token]').content},body:JSON.stringify({name:n.trim()})}).then(()=>location.reload());})()">Rename</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="if(confirm('Delete subject {{ cat.name }}? Existing tasks will be kept.')) fetch('/api/categories/{{ cat.id }}',{method:'DELETE',headers:{'X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}}).then(()=>location.reload())">Delete</button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state-compact"><p>No subjects yet. Add your first subject above.</p></div>
+      {% endif %}
+    </section>
+
+    <!-- 6. Account -->
+    <section class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Account</h2>
+          <p class="panel-subtitle">Update your password, sign out, or delete your account</p>
+        </div>
+      </div>
+      <form id="settings-password-form" class="settings-form" novalidate>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label for="pw-current" class="form-label">Current Password</label>
+            <input type="password" id="pw-current" name="current_password" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="pw-new" class="form-label">New Password (min 8 chars)</label>
+            <input type="password" id="pw-new" name="new_password" class="form-control" minlength="8" required />
+          </div>
+          <div class="form-group">
+            <label for="pw-confirm" class="form-label">Confirm New Password</label>
+            <input type="password" id="pw-confirm" name="confirm_password" class="form-control" minlength="8" required />
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button type="submit" class="btn btn-primary">Change Password</button>
+        </div>
+      </form>
+
+      <hr class="settings-divider" />
+
+      <div class="account-meta-row">
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-secondary">Logout</button>
+        </form>
+
+        <button type="button" class="btn btn-danger" id="btn-delete-account">
+          Delete Account
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

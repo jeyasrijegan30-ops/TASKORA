@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Exams{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+  <header class="page-header-row">
+    <div>
+      <h1 class="page-title">Exams</h1>
+      <p class="page-subtitle">Keep track of upcoming exam dates, times, and locations.</p>
+    </div>
+  </header>
+
+  <section class="card panel-card">
+    <h2 class="panel-title" style="margin-bottom: 1rem;">Add Exam</h2>
+    <form id="exam-create-form" class="form-grid-3">
+      <div class="form-group">
+        <label class="form-label" for="exam-name">Exam Name *</label>
+        <input type="text" id="exam-name" name="name" class="form-control" required placeholder="e.g., Calculus Midterm" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="exam-subject">
+          Subject {% if not categories %}<a href="{{ url_for('main.settings_view') }}#manage-subjects" class="link-subtle">(Add your first subject)</a>{% endif %}
+        </label>
+        <select id="exam-subject" name="category_id" class="form-control">
+          <option value="">Select subject (optional)</option>
+          {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="exam-date">Exam Date *</label>
+        <input type="date" id="exam-date" name="exam_date" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="exam-time">Exam Time (optional)</label>
+        <input type="time" id="exam-time" name="exam_time" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="exam-location">Location (optional)</label>
+        <input type="text" id="exam-location" name="location" class="form-control" placeholder="e.g., Hall A" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="exam-notes">Notes (optional)</label>
+        <input type="text" id="exam-notes" name="notes" class="form-control" placeholder="Chapters or reminders..." />
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Add Exam</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card panel-card">
+    <h2 class="panel-title" style="margin-bottom: 1rem;">Upcoming Exams</h2>
+    {% if exams %}
+      <div class="task-compact-list">
+        {% for ex in exams %}
+          <div class="task-compact-item">
+            <div>
+              <strong>{{ ex.name }}</strong>
+              <p class="panel-subtitle">{{ ex.category.name if ex.category else 'General' }} &middot; {{ ex.exam_date.strftime('%b %d, %Y') }}{% if ex.exam_time %} at {{ ex.exam_time }}{% endif %}{% if ex.location %} &middot; {{ ex.location }}{% endif %}</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="if(confirm('Delete exam?')) fetch('/api/exams/{{ ex.id }}', {method:'DELETE', headers:{'X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}}).then(()=>location.reload())">Delete</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state-compact"><p>No exams scheduled yet.</p></div>
+    {% endif %}
+  </section>
+</div>
+<script>
+document.getElementById('exam-create-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const res = await fetch('/api/exams', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content},
+    body: JSON.stringify(Object.fromEntries(fd.entries()))
+  });
+  if (res.ok) location.reload();
+});
+</script>
+{% endblock %}

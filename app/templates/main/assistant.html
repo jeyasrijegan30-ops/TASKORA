@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant{% endblock %}
+
+{% block content %}
+<div class="assistant-page" data-assistant-page>
+  <header class="page-header-row">
+    <div>
+      <h1 class="page-title">TASKORA AI Assistant</h1>
+      <p class="page-subtitle">Ask about your tasks, deadlines, priorities, or ask me to add a task or assignment.</p>
+    </div>
+    <div class="page-header-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="ai-new-chat-btn">
+        <i data-lucide="plus" class="icon-xs" aria-hidden="true"></i>
+        <span>New Chat</span>
+      </button>
+    </div>
+  </header>
+
+  {% if not ai_configured %}
+    <div class="alert alert-info" role="status">
+      <span>
+        <strong>LLM API not configured:</strong> Set <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in your <code>.env</code> file to enable full AI responses. Basic database task lookups still work below.
+      </span>
+    </div>
+  {% endif %}
+
+  <section class="card assistant-card">
+    <div class="assistant-prompts">
+      <button type="button" class="btn btn-secondary btn-sm" data-ai-prompt="Summarize my pending and completed tasks">Summarize tasks</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-ai-prompt="Show my overdue tasks">Overdue tasks</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-ai-prompt="Suggest my daily priorities">Daily priorities</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-ai-prompt="Help me create a daily schedule">Daily schedule</button>
+    </div>
+
+    <div class="assistant-messages" id="ai-messages" aria-live="polite">
+      <div class="ai-msg ai-msg-bot">
+        <p>Hi {{ current_user.full_name }}! I only read your own TASKORA tasks and never invent data. How can I help you today?</p>
+      </div>
+    </div>
+
+    <form id="ai-chat-form" class="assistant-input-row">
+      <input
+        type="text"
+        id="ai-chat-input"
+        class="form-control"
+        placeholder="Ask about your tasks, deadlines, or daily plan..."
+        required
+      />
+      <button type="submit" class="btn btn-primary" id="ai-send-btn">
+        <i data-lucide="send" class="icon-sm" aria-hidden="true"></i>
+        <span>Send</span>
+      </button>
+    </form>
+  </section>
+</div>
+{% endblock %}

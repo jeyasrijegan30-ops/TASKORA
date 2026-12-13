@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-page" data-dashboard-page>
+  <!-- 1. Welcome & Quick Actions -->
+  <section class="welcome-banner card">
+    <div class="welcome-content">
+      <p class="welcome-date">
+        <i data-lucide="calendar-days" class="icon-xs" aria-hidden="true"></i>
+        <span>{{ today_date.strftime('%A, %B %d, %Y') }}</span>
+      </p>
+      <h1 class="welcome-title">Hi {{ current_user.full_name }}, ready to study?</h1>
+      <p class="welcome-subtitle">
+        Focus on what matters today—your assignments, upcoming exams, and daily study plan.
+      </p>
+    </div>
+    <div class="welcome-actions" style="flex-wrap: wrap;">
+      <a href="{{ url_for('main.assignments_view') }}" class="btn btn-primary">
+        <i data-lucide="file-text" class="icon-sm" aria-hidden="true"></i>
+        <span>Add Assignment</span>
+      </a>
+      <a href="{{ url_for('main.exams_view') }}" class="btn btn-secondary">
+        <i data-lucide="graduation-cap" class="icon-sm" aria-hidden="true"></i>
+        <span>Add Exam</span>
+      </a>
+      <a href="{{ url_for('main.study_tasks_view') }}" class="btn btn-secondary">
+        <i data-lucide="book-open" class="icon-sm" aria-hidden="true"></i>
+        <span>Add Study Task</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 2. My Assignments & 3. Upcoming Exams -->
+  <section class="dashboard-grid-2">
+    <article class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">My Assignments</h2>
+          <p class="panel-subtitle">Pending &amp; upcoming coursework</p>
+        </div>
+        <a href="{{ url_for('main.tasks_view') }}" class="link-subtle">View all</a>
+      </div>
+
+      {% if metrics.assignments %}
+        <div class="task-compact-list">
+          {% for a in metrics.assignments %}
+            <div class="task-compact-item">
+              <div class="task-compact-main">
+                <a href="{{ url_for('main.assignments_view') }}" class="task-compact-title">{{ a.title }}</a>
+                <div class="task-compact-badges">
+                  {% if a.category %}
+                    <span class="badge" style="background: {{ a.category.color }}20; color: {{ a.category.color }};">{{ a.category.name }}</span>
+                  {% endif %}
+                  <span class="badge">{{ a.status }}</span>
+                </div>
+              </div>
+              <div class="deadline-date">
+                {{ a.submission_date.strftime('%b %d') if a.submission_date else 'No due date' }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state-compact">
+          <i data-lucide="file-check" class="icon-md" aria-hidden="true"></i>
+          <p>No pending assignments. Click <strong>Add Assignment</strong> above to add one.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Upcoming Exams</h2>
+          <p class="panel-subtitle">Exam dates &amp; countdowns</p>
+        </div>
+        <a href="{{ url_for('main.calendar_view') }}" class="link-subtle">Calendar</a>
+      </div>
+
+      {% if metrics.upcoming_exams %}
+        <div class="deadline-list">
+          {% for item in metrics.upcoming_exams %}
+            <a href="{{ url_for('main.exams_view') }}" class="deadline-item">
+              <div class="deadline-left">
+                <span class="deadline-title">{{ item.exam.name }}</span>
+                <span class="deadline-meta">
+                  {% if item.exam.category %}
+                    <span class="badge">{{ item.exam.category.name }}</span>
+                  {% endif %}
+                  <span>{{ item.exam.exam_date.strftime('%b %d, %Y') }}</span>
+                </span>
+              </div>
+              <div class="deadline-date">
+                {% if item.days_left < 0 %}
+                  <span class="overdue-tag">Passed</span>
+                {% elif item.days_left == 0 %}
+                  <span class="today-tag">Today</span>
+                {% elif item.days_left == 1 %}
+                  <span class="today-tag">1 day left</span>
+                {% else %}
+                  <span>{{ item.days_left }} days left</span>
+                {% endif %}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state-compact">
+          <i data-lucide="graduation-cap" class="icon-md" aria-hidden="true"></i>
+          <p>No upcoming exams scheduled. Add an exam to see its countdown here.</p>
+        </div>
+      {% endif %}
+    </article>
+  </section>
+
+  <!-- 4. Today's Study Plan & 5. Study Goals -->
+  <section class="dashboard-grid-2">
+    <article class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Today's Study Plan</h2>
+          <p class="panel-subtitle">Subjects &amp; tasks planned for {{ today_date.strftime('%b %d') }}</p>
+        </div>
+        <a href="{{ url_for('main.tasks_view', due='today') }}" class="link-subtle">View all</a>
+      </div>
+
+      {% if metrics.todays_study_tasks or metrics.todays_tasks %}
+        <div class="task-compact-list">
+          {% for s in metrics.todays_study_tasks %}
+            <div class="task-compact-item">
+              <div class="task-compact-main">
+                <a href="{{ url_for('main.study_tasks_view') }}" class="task-compact-title">{{ s.topic }}</a>
+                <div class="task-compact-badges">
+                  <span class="badge">Study Task</span>
+                  {% if s.duration_minutes %}<span class="badge">{{ s.duration_minutes }} min</span>{% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+          {% for task in metrics.todays_tasks %}
+            <div class="task-compact-item {% if task.status == 'Completed' %}is-completed{% endif %}" data-task-id="{{ task.id }}">
+              <div class="task-compact-main">
+                <button type="button" class="task-compact-title" data-open-detail="{{ task.id }}">
+                  {{ task.title }}
+                </button>
+                <div class="task-compact-badges">
+                  <span class="badge badge-priority-{{ task.priority | lower }}">{{ task.priority }}</span>
+                </div>
+              </div>
+              <select class="status-select-compact" data-quick-status="{{ task.id }}" aria-label="Update status for {{ task.title }}">
+                {% for s in statuses %}
+                  <option value="{{ s }}" {% if task.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state-compact">
+          <i data-lucide="book-open" class="icon-md" aria-hidden="true"></i>
+          <p>Nothing scheduled for today yet. Add a study task to plan your day.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Study Goals</h2>
+          <p class="panel-subtitle">Your daily study target</p>
+        </div>
+        <a href="{{ url_for('main.settings_view') }}" class="link-subtle">Edit goal</a>
+      </div>
+      <div class="study-goal-box">
+        <div class="stat-value">{{ user_settings.daily_study_goal_min if user_settings else 120 }} min / day</div>
+        <p class="panel-subtitle" style="margin-top: 0.35rem;">
+          Focus timer: {{ user_settings.pomodoro_focus_min if user_settings else 25 }} min &middot;
+          Short break: {{ user_settings.pomodoro_short_break_min if user_settings else 5 }} min
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <!-- 6. Upcoming Deadlines & 7. Recent Academic Activity -->
+  <section class="dashboard-grid-2">
+    <article class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Upcoming Deadlines</h2>
+          <p class="panel-subtitle">Important academic submissions</p>
+        </div>
+        <a href="{{ url_for('main.tasks_view', sort='due_date_asc') }}" class="link-subtle">View all</a>
+      </div>
+
+      {% if metrics.upcoming_deadlines %}
+        <div class="deadline-list">
+          {% for task in metrics.upcoming_deadlines %}
+            <button
+              type="button"
+              class="deadline-item {% if task.is_overdue %}is-overdue{% elif task.priority == 'Urgent' %}is-urgent{% endif %}"
+              data-open-detail="{{ task.id }}"
+            >
+              <div class="deadline-left">
+                <span class="deadline-title">{{ task.title }}</span>
+                <span class="deadline-meta">
+                  <span class="badge badge-priority-{{ task.priority | lower }}">{{ task.priority }}</span>
+                </span>
+              </div>
+              <div class="deadline-date">
+                {% if task.is_overdue %}
+                  <span class="overdue-tag">Overdue &middot; {{ task.due_date.strftime('%b %d') }}</span>
+                {% elif task.due_date == today_date %}
+                  <span class="today-tag">Today</span>
+                {% else %}
+                  <span>{{ task.due_date.strftime('%b %d, %Y') }}</span>
+                {% endif %}
+              </div>
+            </button>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state-compact">
+          <i data-lucide="calendar-check" class="icon-md" aria-hidden="true"></i>
+          <p>No upcoming deadlines. You're all caught up!</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="card panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Recent Academic Activity</h2>
+          <p class="panel-subtitle">Recently updated assignments &amp; study tasks</p>
+        </div>
+      </div>
+
+      {% if metrics.recent_activities %}
+        <ul class="activity-feed">
+          {% for item in metrics.recent_activities[:6] %}
+            <li class="activity-item">
+              <span class="activity-icon activity-icon-{{ item.action }}">
+                <i data-lucide="activity" class="icon-sm" aria-hidden="true"></i>
+              </span>
+              <div class="activity-body">
+                <p class="activity-text">
+                  <strong>{{ item.task_title }}</strong>
+                  <span class="activity-action-label">
+                    {% if item.action == 'task_created' %}was added
+                    {% elif item.action == 'task_completed' %}was completed
+                    {% elif item.action == 'priority_changed' %}priority changed
+                    {% elif item.action == 'task_deleted' %}was removed
+                    {% else %}was updated{% endif %}
+                  </span>
+                </p>
+                <time class="activity-time" datetime="{{ item.created_at.isoformat() }}">
+                  {{ item.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                </time>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state-compact">
+          <i data-lucide="activity" class="icon-md" aria-hidden="true"></i>
+          <p>No recent activity yet.</p>
+        </div>
+      {% endif %}
+    </article>
+  </section>
+</div>
+
+<script id="initial-tasks-data" type="application/json">{{ tasks_json | tojson }}</script>
+{% endblock %}
